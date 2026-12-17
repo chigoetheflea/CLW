@@ -12,6 +12,7 @@ public sealed class MainWindowViewModel(RateLimitRefresh refresh) : INotifyPrope
     private RateLimitState state = new();
 
     public event PropertyChangedEventHandler? PropertyChanged;
+    internal event Action<RateLimitState>? StateChanged;
     public bool CanRefresh => state.Status != ConnectionStatus.Loading;
     public string Error => state.Error ?? "";
     public string Report { get; private set; } = FormatReport(null);
@@ -60,6 +61,7 @@ public sealed class MainWindowViewModel(RateLimitRefresh refresh) : INotifyPrope
         PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(Status)));
         PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(Error)));
         PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(CanRefresh)));
+        StateChanged?.Invoke(state);
     }
 
     private static string FormatReport(RateLimitSnapshot? snapshot)

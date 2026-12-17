@@ -10,6 +10,7 @@
     <Nullable>enable</Nullable>
   </PropertyGroup>
   <ItemGroup>
+    <InternalsVisibleTo Include="CodexMonitor.Tests" />
     <ProjectReference Include="../CodexMonitor.Core/CodexMonitor.Core.csproj" />
     <ProjectReference Include="../CodexMonitor.Infrastructure/CodexMonitor.Infrastructure.csproj" />
   </ItemGroup>
