@@ -1,0 +1,23 @@
+# Node.js
+node_modules/
+npm-debug.log*
+
+# .NET and Visual Studio
+[Bb]in/
+[Oo]bj/
+.vs/
+*.user
+*.suo
+TestResults/
+
+# Local environment and credentials
+.env
+.env.*
+!.env.example
+!.env.*.example
+.codex/
+auth.json
+
+# Windows
+Thumbs.db
+Desktop.ini
