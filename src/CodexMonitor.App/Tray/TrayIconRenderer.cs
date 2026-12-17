@@ -9,58 +9,61 @@ namespace CodexMonitor.App.Tray;
 
 internal static class TrayIconRenderer
 {
-    private const int Canvas = 16;
+    private const double ReferenceSize = 16;
+    private const double ReferenceInset = 2;
     private static readonly Typeface Digits = new(new FontFamily("Segoe UI"), FontStyles.Normal,
-        FontWeights.Bold, FontStretches.Normal);
+        FontWeights.Medium, FontStretches.Normal);
 
-    public static TrayNative.IconHandle Render(TrayBadge badge, int size)
+    public static TrayNative.IconHandle Render(TrayBadge badge, int size, TrayIconPalette? palette = null)
     {
+        var image = RenderBitmap(badge, size, palette ?? TrayIconPalette.Default);
+        var resource = BitmapResource(image, size);
+        return TrayNative.CreateIconFromResourceEx(resource, (uint)resource.Length, true, 0x00030000, size, size, 0);
+    }
+
+    internal static BitmapSource RenderBitmap(TrayBadge badge, int size, TrayIconPalette palette)
+    {
+        var colors = palette.For(badge.Color);
+        var background = new SolidColorBrush(colors.Background);
+        var foreground = new SolidColorBrush(colors.Foreground);
+        var pixelScale = size / ReferenceSize;
+        var inset = pixelScale * ReferenceInset;
+        var numberSize = size - 2 * inset;
         var visual = new DrawingVisual();
         using (var draw = visual.RenderOpen())
         {
-            draw.PushTransform(new ScaleTransform(size / (double)Canvas, size / (double)Canvas));
-            var (background, foreground) = badge.Color switch
-            {
-                TrayColor.Green => (0x8BDBA4u, Brushes.Black),
-                TrayColor.Yellow => (0xFFE377u, Brushes.Black),
-                TrayColor.Orange => (0xFFAE68u, Brushes.Black),
-                TrayColor.Red => (0xB6223Cu, Brushes.White),
-                _ => (0x606975u, Brushes.White)
-            };
-            var fill = new SolidColorBrush(Color.FromRgb((byte)(background >> 16), (byte)(background >> 8), (byte)background));
-            var radius = badge.Limit == TrayLimit.Short ? 2 : 5;
-            draw.DrawRoundedRectangle(fill, null, new Rect(0.5, 0.5, 15, 15), radius, radius);
+            draw.DrawRectangle(background, null, new Rect(0, 0, size, size));
 
             var text = new FormattedText(badge.Number, CultureInfo.InvariantCulture, FlowDirection.LeftToRight,
-                Digits, 14, foreground, size / (double)Canvas);
+                Digits, size, foreground, 1);
             var glyphs = text.BuildGeometry(new Point());
             var bounds = glyphs.Bounds;
-            var scale = Math.Min(1, Math.Min(13 / bounds.Width, 9.5 / bounds.Height));
-            draw.PushTransform(new ScaleTransform(scale, scale));
-            draw.PushTransform(new TranslateTransform(8 / scale - bounds.X - bounds.Width / 2,
-                6.7 / scale - bounds.Y - bounds.Height / 2));
+            var scale = numberSize / Math.Max(bounds.Width, bounds.Height);
+            var x = (size - bounds.Width * scale) / 2 - bounds.Left * scale;
+            var y = (size - bounds.Height * scale) / 2 - bounds.Top * scale;
+            draw.PushTransform(new MatrixTransform(scale, 0, 0, scale, x, y));
             draw.DrawGeometry(foreground, null, glyphs);
             draw.Pop();
-            draw.Pop();
 
+            var stroke = Math.Max(1, Math.Round(pixelScale));
+            var markY = size - Math.Floor(inset);
             if (badge.Limit == TrayLimit.Short)
-                draw.DrawRectangle(foreground, null, new Rect(5, 13, 6, 1));
+                draw.DrawRectangle(foreground, null, new Rect(5 * pixelScale, markY, 6 * pixelScale, stroke));
             else
             {
-                draw.DrawRectangle(foreground, null, new Rect(4, 13, 3, 1));
-                draw.DrawRectangle(foreground, null, new Rect(9, 13, 3, 1));
+                draw.DrawRectangle(foreground, null, new Rect(4 * pixelScale, markY, 3 * pixelScale, stroke));
+                draw.DrawRectangle(foreground, null, new Rect(9 * pixelScale, markY, 3 * pixelScale, stroke));
             }
             if (badge.Stale)
             {
-                draw.DrawRectangle(Brushes.Black, null, new Rect(11.5, 0, 4.5, 4.5));
-                draw.DrawRectangle(Brushes.White, null, new Rect(13, 1, 2, 2));
+                var marker = Math.Floor(inset);
+                draw.DrawRectangle(foreground, null, new Rect(size - marker, 0, marker, marker));
             }
         }
 
         var image = new RenderTargetBitmap(size, size, 96, 96, PixelFormats.Pbgra32);
         image.Render(visual);
-        var resource = BitmapResource(image, size);
-        return TrayNative.CreateIconFromResourceEx(resource, (uint)resource.Length, true, 0x00030000, size, size, 0);
+        return image;
     }
 
     private static byte[] BitmapResource(BitmapSource image, int size)

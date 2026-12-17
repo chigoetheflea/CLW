@@ -8,6 +8,8 @@ internal sealed class TrayController : IDisposable
 {
     private const uint ShortId = 1, WeeklyId = 2;
     private const uint OpenCommand = 1, RefreshCommand = 2, UsageCommand = 3, ExitCommand = 4;
+    private const int SmallIconWidth = 49; // SM_CXSMICON
+    private const int DefaultIconSize = 16;
     private readonly HwndSource source;
     private readonly int taskbarCreated = TrayNative.RegisterWindowMessage("TaskbarCreated");
     private readonly Action toggle;
@@ -51,7 +53,9 @@ internal sealed class TrayController : IDisposable
         if (disposed)
             return;
         var dpi = TrayNative.GetDpiForWindow(TrayNative.FindWindow("Shell_TrayWnd", null));
-        var size = Math.Clamp(TrayNative.GetSystemMetricsForDpi(49, dpi == 0 ? 96u : dpi), 16, 64); // SM_CXSMICON
+        var size = TrayNative.GetSystemMetricsForDpi(SmallIconWidth, dpi == 0 ? 96u : dpi);
+        if (size <= 0)
+            size = DefaultIconSize;
         var timeZone = TimeZoneInfo.Local;
         Publish(ShortId, TrayPresentation.Create(TrayLimit.Short, state, timeZone), size);
         Publish(WeeklyId, TrayPresentation.Create(TrayLimit.Weekly, state, timeZone), size);
