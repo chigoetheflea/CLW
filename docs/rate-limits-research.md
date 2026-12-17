@@ -63,10 +63,10 @@ App Server принимает JSONL. Клиент пишет один объек
 В обычном Windows-терминале из корня проекта с Node.js 22 и установленным Codex CLI.
 
 ```powershell
-node .\codex-rate-limits.mjs
-node .\codex-rate-limits.mjs --json
-node .\codex-rate-limits.mjs --json --count 6 --interval 15 --timeout 20
-node .\codex-rate-limits.mjs --codex-path 'C:\path\to\codex.exe'
+node .\tools\codex-rate-limits.mjs
+node .\tools\codex-rate-limits.mjs --json
+node .\tools\codex-rate-limits.mjs --json --count 6 --interval 15 --timeout 20
+node .\tools\codex-rate-limits.mjs --codex-path 'C:\path\to\codex.exe'
 ```
 
 `--json` выдаёт один JSON-объект на успешный замер. По умолчанию выполняется один замер, тайм-аут составляет 20 секунд на RPC. Для серии используется один дочерний App Server. На выходе утилита закрывает его stdin, ждёт завершения и при зависании завершает запущенное ею дерево процессов. Ошибки идут в stderr и завершают команду кодом 1. Для Ctrl+C предусмотрен код 130. Сообщения RPC и stderr App Server целиком не печатаются, чтобы не раскрыть данные учётной записи.

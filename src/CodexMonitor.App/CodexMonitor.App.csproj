@@ -1,0 +1,16 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <UseWPF>true</UseWPF>
+    <PlatformTarget>x64</PlatformTarget>
+    <AssemblyName>CodexMonitor</AssemblyName>
+    <RootNamespace>CodexMonitor.App</RootNamespace>
+    <Product>Codex Monitor</Product>
+    <Nullable>enable</Nullable>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="../CodexMonitor.Core/CodexMonitor.Core.csproj" />
+    <ProjectReference Include="../CodexMonitor.Infrastructure/CodexMonitor.Infrastructure.csproj" />
+  </ItemGroup>
+</Project>

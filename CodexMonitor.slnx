@@ -1,0 +1,10 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/CodexMonitor.App/CodexMonitor.App.csproj" />
+    <Project Path="src/CodexMonitor.Core/CodexMonitor.Core.csproj" />
+    <Project Path="src/CodexMonitor.Infrastructure/CodexMonitor.Infrastructure.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/CodexMonitor.Tests/CodexMonitor.Tests.csproj" />
+  </Folder>
+</Solution>

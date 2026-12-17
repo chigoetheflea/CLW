@@ -9,6 +9,11 @@ npm-debug.log*
 *.user
 *.suo
 TestResults/
+*.binlog
+/.dotnet/
+/artifacts/*
+!/artifacts/.gitkeep
+*.log
 
 # Local environment and credentials
 .env
@@ -17,6 +22,7 @@ TestResults/
 !.env.*.example
 .codex/
 auth.json
+appsettings.local.json
 
 # Windows
 Thumbs.db
